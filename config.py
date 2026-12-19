@@ -14,9 +14,5 @@ REPORT_DIR = os.path.join(
 APP_NAME = "AttackSurface Mapper"
 APP_VERSION = "1.0.0"
 
-SECRET_KEY = os.getenv("ASM_SECRET_KEY")
-    "ASM_SECRET_KEY",
-    "change-this-local-development-key"
-)
-
+SECRET_KEY = os.getenv("ASM_SECRET_KEY") or "development-only-key"
 DEBUG = False
