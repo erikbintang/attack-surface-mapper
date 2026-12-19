@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan History | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+   <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a class="active" href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>Scan History</h1>
+            <p class="subtitle">
+                Review previous domain analysis.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Analysis Records</h3>
+
+        <p class="subtitle">
+            Total scans: {{ history|length }}
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>DOMAIN</th>
+                        <th>SCAN TYPE</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.domain }}</td>
+                        <td>
+                            <span class="record-type">
+                                {{ item.scan_type }}
+                            </span>
+                        </td>
+                        <td>{{ item.created_at }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            No scan history available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

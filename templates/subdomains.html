@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subdomain Discovery | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a class="active" href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>Subdomain Discovery</h1>
+            <p class="subtitle">
+                Discover publicly documented subdomains.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Passive Subdomain Discovery</h3>
+
+        <p class="subtitle">
+            Search Certificate Transparency records.
+        </p>
+
+        <form action="/subdomains" method="POST" class="scan-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter authorized domain (example.com)"
+                required
+            >
+
+            <button type="submit">
+                Discover Subdomains
+            </button>
+
+        </form>
+
+        <p class="notice">
+            Only search domains you own or are authorized to assess.
+        </p>
+
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if result %}
+
+    <section class="content-card">
+
+        <p class="eyebrow">DISCOVERY RESULT</p>
+
+        <h2>{{ result.domain }}</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Discovered Subdomains</p>
+                <h2>{{ result.total }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Data Source</p>
+                <h2>{{ result.source }}</h2>
+            </div>
+
+        </div>
+
+        <div class="ssl-details">
+
+            <div class="ssl-detail-row">
+                <span>Source</span>
+                <strong>{{ result.source }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Discovery Date</span>
+                <strong>{{ result.discovered_at }}</strong>
+            </div>
+
+        </div>
+
+        <h3 style="margin-top:30px;">
+            Discovered Subdomains
+        </h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>NO.</th>
+                        <th>SUBDOMAIN</th>
+                        <th>SOURCE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for subdomain in result.subdomains %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ subdomain }}</td>
+                        <td>crt.sh</td>
+                        <td>
+                            <span class="record-type">
+                                Unverified
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            No subdomains found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="notice">
+            Subdomains listed here are historical certificate
+            observations. Their current availability has not
+            been verified.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

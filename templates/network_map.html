@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Network Visualization | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+
+    <style>
+        .network-panel {
+            background: #111d2d;
+            border: 1px solid #29384b;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .network-form {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .network-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            background: #080e19;
+            border: 1px solid #35445a;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .network-form button {
+            padding: 14px 22px;
+            background: #6954dc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #network-graph {
+            width: 100%;
+            height: 520px;
+            background: #0b1220;
+            border-radius: 10px;
+        }
+
+        .network-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .network-toolbar button {
+            background: #202d43;
+            color: white;
+            padding: 10px 15px;
+            border: 1px solid #34445a;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .network-stat {
+            padding: 15px;
+            background: #1b2940;
+            border-radius: 10px;
+        }
+
+        .network-stat h2 {
+            margin: 8px 0;
+        }
+
+        .detail-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #29384b;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-row span {
+            display: block;
+            color: #91a3bd;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .network-error {
+            color: #ff9aaa;
+            background: #40212d;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        @media(max-width: 850px) {
+            .network-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .network-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a class="active" href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<div class="main-content">
+
+    <header>
+        <p>SECURITY INTELLIGENCE PLATFORM</p>
+        <h1>Network Visualization</h1>
+        <p>Interactive network asset relationship mapping.</p>
+    </header>
+
+    <section class="network-panel">
+
+        <h2>Network Analysis</h2>
+
+        <form method="POST" class="network-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter authorized domain"
+                required
+            >
+
+            <button type="submit">
+                Analyze Network
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="network-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if result %}
+            <div class="network-stat">
+                <p>Analyzed Domain</p>
+                <h2>{{ result.domain }}</h2>
+                <p>Total IP Addresses: {{ result.total_ips }}</p>
+            </div>
+        {% endif %}
+
+    </section>
+
+    <section class="network-panel">
+
+        <h2>Network Asset Map</h2>
+
+        <div class="network-toolbar">
+            <button onclick="fitGraph()">Fit Screen</button>
+            <button onclick="resetGraph()">Reset Layout</button>
+            <button onclick="loadNetwork()">Refresh Data</button>
+        </div>
+
+        <div id="network-graph"></div>
+
+        <p id="graph-status">Waiting for data...</p>
+
+    </section>
+
+    <div class="network-grid">
+
+        <section class="network-panel">
+
+            <h2>Network Statistics</h2>
+
+            <div class="network-stat">
+                <p>Total Assets</p>
+                <h2 id="total-assets">0</h2>
+            </div>
+
+            <div class="network-stat">
+                <p>Total Connections</p>
+                <h2 id="total-edges">0</h2>
+            </div>
+
+        </section>
+
+        <section class="network-panel">
+
+            <h2>Asset Details</h2>
+
+            <div id="asset-details">
+                Select a node to inspect its details.
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/network_map.js') }}"></script>
+
+</body>
+</html>

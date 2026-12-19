@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Generator | ASM</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .report-panel {
+            background: #111d2d;
+            border: 1px solid #29384b;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .report-form {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .report-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            background: #080e19;
+            border: 1px solid #35445a;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .report-button {
+            padding: 12px 18px;
+            background: #6954dc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .report-button:hover {
+            opacity: 0.85;
+        }
+
+        .report-stats {
+            background: #1b2940;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .report-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #29384b;
+        }
+
+        .report-table th {
+            color: #91a3bd;
+            font-size: 13px;
+        }
+
+        .report-table td {
+            font-size: 14px;
+        }
+
+        .report-empty {
+            padding: 25px;
+            text-align: center;
+            color: #91a3bd;
+        }
+
+        @media(max-width: 700px) {
+            .report-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a class="active" href="/report-generator">Report Generator</a>
+
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<div class="main-content">
+
+    <header>
+        <p>SECURITY INTELLIGENCE PLATFORM</p>
+        <h1>Report Generator</h1>
+        <p>Generate and export saved analysis reports.</p>
+    </header>
+
+    <section class="report-panel">
+
+        <h2>Generate Report</h2>
+
+        <form method="GET" action="/report-generator"
+              class="report-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Filter by domain (optional)"
+                value="{{ domain_filter }}"
+            >
+
+            <button class="report-button" type="submit">
+                Filter Reports
+            </button>
+
+        </form>
+
+        <div class="report-stats">
+            <p>Total Analysis Records</p>
+            <h2>{{ total_reports }}</h2>
+        </div>
+
+        <br>
+
+        <a
+            class="report-button"
+            href="{{ url_for('export_report', domain=domain_filter) }}"
+        >
+            Export CSV Report
+        </a>
+
+    </section>
+
+    <section class="report-panel">
+
+        <h2>Analysis Report History</h2>
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Domain</th>
+                        <th>Analysis Type</th>
+                        <th>Created At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in history %}
+
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.domain }}</td>
+                        <td>{{ item.scan_type }}</td>
+                        <td>{{ item.created_at }}</td>
+                        <td>Saved</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5" class="report-empty">
+                            No analysis records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

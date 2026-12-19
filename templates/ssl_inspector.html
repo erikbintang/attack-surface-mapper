@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SSL Inspector | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a class="active" href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>SSL Inspector</h1>
+            <p class="subtitle">
+                Inspect HTTPS certificates and TLS configuration.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Certificate Inspection</h3>
+
+        <p class="subtitle">
+            Enter an authorized domain to inspect its SSL certificate.
+        </p>
+
+        <form action="/ssl" method="POST" class="scan-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter domain (example.com)"
+                required
+            >
+
+            <button type="submit">
+                Inspect SSL
+            </button>
+
+        </form>
+
+        <p class="notice">
+            Only inspect domains you own or are authorized to assess.
+        </p>
+
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if result %}
+
+    <section class="content-card ssl-result">
+
+        <div class="result-header">
+
+            <div>
+                <p class="eyebrow">CERTIFICATE RESULT</p>
+                <h2>{{ result.domain }}</h2>
+            </div>
+
+            <span class="ssl-valid">
+                {{ result.status }}
+            </span>
+
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Certificate Status</p>
+                <h2 class="success-text">
+                    {{ result.status }}
+                </h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Days Remaining</p>
+                <h2>{{ result.days_remaining }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>TLS Version</p>
+                <h2>{{ result.tls_version }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Key Bits</p>
+                <h2>{{ result.key_bits or "N/A" }}</h2>
+            </div>
+
+        </section>
+
+        <h3>Certificate Details</h3>
+
+        <div class="ssl-details">
+
+            <div class="ssl-detail-row">
+                <span>Issuer</span>
+                <strong>{{ result.issuer }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Subject</span>
+                <strong>{{ result.subject }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Valid From</span>
+                <strong>{{ result.valid_from }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Expiration Date</span>
+                <strong>{{ result.expires_at }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Cipher Suite</span>
+                <strong>{{ result.cipher }}</strong>
+            </div>
+
+        </div>
+
+        <h3 class="san-heading">
+            Subject Alternative Names (SAN)
+        </h3>
+
+        <div class="san-list">
+
+            {% for name in result.san %}
+                <span class="record-type">{{ name }}</span>
+            {% else %}
+                <p class="notice">No SAN information available.</p>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

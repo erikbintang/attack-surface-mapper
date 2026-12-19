@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AttackSurface Mapper</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+   <aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a class="active" href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+    <main class="main">
+        <header>
+            <div>
+                <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+                <h1>Dashboard</h1>
+                <p class="subtitle">
+                    Monitor and analyze your digital attack surface.
+                </p>
+            </div>
+
+            <div class="status">
+                <span></span> SYSTEM ONLINE
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h2>Attack Surface Intelligence</h2>
+                <p>
+                    Your security asset monitoring workspace.
+                </p>
+            </div>
+            <div class="welcome-icon">ASM</div>
+        </section>
+
+       
+<section class="stats">
+
+    <div class="stat-card">
+        <p>Total Assets</p>
+        <h2>{{ stats.total_assets }}</h2>
+        <small>Registered assets</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Domains</p>
+        <h2>{{ stats.total_domains }}</h2>
+        <small>Tracked domains</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Findings</p>
+        <h2>{{ stats.total_findings }}</h2>
+        <small>Recorded observations</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Scan History</p>
+        <h2>{{ stats.total_scans }}</h2>
+        <small>Analysis records</small>
+    </div>
+
+</section>
+
+
+       
+<section class="content-card">
+    <h3>Domain Intelligence</h3>
+
+    <p>
+        Analyze public DNS records of an authorized domain.
+    </p>
+
+    <form action="/scan" method="POST" class="scan-form">
+        <input
+            type="text"
+            name="domain"
+            placeholder="Enter domain (example.com)"
+            required
+        >
+
+        <button type="submit">
+            Analyze Domain
+        </button>
+    </form>
+
+    <p class="notice">
+        Only analyze domains you own or are authorized to assess.
+    </p>
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if scan_result %}
+        <div class="result-header">
+            <div>
+                <p class="eyebrow">ANALYSIS RESULT</p>
+                <h3>{{ scan_result.domain }}</h3>
+            </div>
+
+            <span class="result-count">
+                {{ scan_result.total_records }} records
+            </span>
+        </div>
+
+        {% if scan_result.records %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RECORD TYPE</th>
+                            <th>VALUE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for record in scan_result.records %}
+                            <tr>
+                                <td>
+                                    <span class="record-type">
+                                        {{ record.type }}
+                                    </span>
+                                </td>
+                                <td>{{ record.value }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="notice">
+                No DNS records were returned.
+            </p>
+        {% endif %}
+
+        {% if scan_result.errors %}
+            <div class="error-message">
+                <strong>Query notices:</strong>
+                {% for item in scan_result.errors %}
+                    <p>{{ item }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+</section>
+
+
+        <footer>
+            AttackSurface Mapper · Local Security Workspace
+        </footer>
+    </main>
+</body>
+</html>

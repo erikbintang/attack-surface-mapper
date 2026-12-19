@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Asset Inventory | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a class="active" href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="#">SSL Inspector</a>
+   <a href="/technology">Technology Detection</a>
+   <a href="/subdomains">Subdomain Discovery</a>
+   <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>Asset Inventory</h1>
+            <p class="subtitle">
+                Manage discovered digital assets.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Registered Assets</h3>
+
+        <p class="subtitle">
+            Total assets: {{ assets|length }}
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>DOMAIN</th>
+                        <th>TYPE</th>
+                        <th>VALUE</th>
+                        <th>SOURCE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for asset in assets %}
+                    <tr>
+                        <td>{{ asset.id }}</td>
+                        <td>{{ asset.domain }}</td>
+                        <td>
+                            <span class="record-type">
+                                {{ asset.asset_type }}
+                            </span>
+                        </td>
+                        <td>{{ asset.value }}</td>
+                        <td>{{ asset.source }}</td>
+                        <td>{{ asset.status }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            No assets registered yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

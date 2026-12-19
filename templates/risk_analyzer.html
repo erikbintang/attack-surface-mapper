@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Risk Analyzer | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a class="active" href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>Risk Analyzer</h1>
+            <p class="subtitle">
+                Analyze security observations and assess potential risks.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Security Risk Assessment</h3>
+
+        <p class="subtitle">
+            Analyze the latest Technology Detection results.
+        </p>
+
+        <form action="/risk" method="POST" class="scan-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter previously analyzed domain"
+                required
+            >
+
+            <button type="submit">
+                Analyze Risk
+            </button>
+
+        </form>
+
+        <p class="notice">
+            This assessment uses previously collected
+            public technology indicators.
+        </p>
+
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if result %}
+
+    <section class="content-card">
+
+        <p class="eyebrow">RISK ASSESSMENT RESULT</p>
+
+        <h2>{{ result.domain }}</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Risk Score</p>
+                <h2>{{ result.score }}/100</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Risk Level</p>
+                <h2>{{ result.risk_level }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Findings</p>
+                <h2>{{ result.total_findings }}</h2>
+            </div>
+
+        </div>
+
+        <h3>Severity Summary</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SEVERITY</th>
+                        <th>FINDINGS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for severity, count in result.summary.items() %}
+                    <tr>
+                        <td>{{ severity }}</td>
+                        <td>{{ count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <h3 style="margin-top:30px;">
+            Security Findings
+        </h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>FINDING</th>
+                        <th>SEVERITY</th>
+                        <th>EVIDENCE</th>
+                        <th>RECOMMENDATION</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for finding in result.findings %}
+                    <tr>
+                        <td>{{ finding.title }}</td>
+
+                        <td>
+                            <span class="record-type">
+                                {{ finding.severity }}
+                            </span>
+                        </td>
+
+                        <td>{{ finding.evidence }}</td>
+
+                        <td>{{ finding.recommendation }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            No findings generated from available indicators.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <p class="notice">
+            This is a preliminary heuristic assessment,
+            not a confirmed vulnerability report or CVSS score.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

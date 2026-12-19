@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Visualization | ASM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .network-card {
+            background: #111e2e;
+            border: 1px solid #29394c;
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .network-form {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .network-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            background: #080e19;
+            border: 1px solid #35445a;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .network-form button {
+            padding: 15px 25px;
+            background: #6954dc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .network-node {
+            background: #202b50;
+            border: 1px solid #6954dc;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 12px 0;
+        }
+
+        .network-line {
+            border-left: 2px solid #6954dc;
+            height: 25px;
+            margin-left: 30px;
+        }
+
+        .network-node strong {
+            color: #b5a6ff;
+        }
+
+        .network-error {
+            background: #40212d;
+            color: #ff9aaa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .network-info {
+            color: #9baec7;
+        }
+
+        @media (max-width: 600px) {
+            .network-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="main-content">
+
+    <header>
+        <p class="network-info">SECURITY INTELLIGENCE PLATFORM</p>
+        <h1>Network Visualization</h1>
+        <p class="network-info">
+            Visualize domain and network IP relationships.
+        </p>
+    </header>
+
+    <section class="network-card">
+
+        <h2>Network Analysis</h2>
+
+        <p class="network-info">
+            Enter an authorized domain to analyze its IP addresses.
+        </p>
+
+        <form method="POST" class="network-form">
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter domain (example.com)"
+                required
+            >
+
+            <button type="submit">
+                Analyze Network
+            </button>
+        </form>
+
+        <p class="network-info">
+            Only analyze domains you own or are authorized to assess.
+        </p>
+
+        {% if error %}
+            <div class="network-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if result %}
+
+    <section class="network-card">
+
+        <h2>Network Analysis Result</h2>
+
+        <h3>{{ result.domain }}</h3>
+
+        <p>
+            Total IP Addresses:
+            <strong>{{ result.total_ips }}</strong>
+        </p>
+
+        <div class="network-node">
+            <strong>DOMAIN</strong>
+            <p>{{ result.domain }}</p>
+        </div>
+
+        {% for address in result.addresses %}
+
+            <div class="network-line"></div>
+
+            <div class="network-node">
+                <strong>{{ address.ip }}</strong>
+
+                <p>IP Version: {{ address.version }}</p>
+
+                <p>
+                    Network Type:
+                    {% if address.is_global %}
+                        Global
+                    {% elif address.is_private %}
+                        Private
+                    {% else %}
+                        Other / Reserved
+                    {% endif %}
+                </p>
+            </div>
+
+        {% else %}
+
+            <p>No IP addresses found.</p>
+
+        {% endfor %}
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

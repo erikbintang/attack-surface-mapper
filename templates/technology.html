@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Technology Detection | ASM</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>ASM<span>.</span></h2>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <a href="/">Dashboard</a>
+    <a href="/assets">Asset Inventory</a>
+    <a href="/">DNS Intelligence</a>
+    <a href="/ssl">SSL Inspector</a>
+    <a class="active" href="/technology">Technology Detection</a>
+    <a href="/subdomains">Subdomain Discovery</a>
+    <a href="/risk">Risk Analyzer</a>
+    <a href="/history">Reports / Scan History</a>
+    <a href="/network">Network Visualization</a>
+    <a href="/report-generator">Report Generator</a>
+    <div class="sidebar-footer">
+        ATTACKSURFACE MAPPER v1.0
+    </div>
+</aside>
+
+<main class="main">
+
+    <header>
+        <div>
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>Technology Detection</h1>
+            <p class="subtitle">
+                Identify publicly observable website technologies.
+            </p>
+        </div>
+
+        <div class="status">
+            <span></span> SYSTEM ONLINE
+        </div>
+    </header>
+
+    <section class="content-card">
+
+        <h3>Technology Fingerprinting</h3>
+
+        <p class="subtitle">
+            Inspect publicly exposed technology indicators.
+        </p>
+
+        <form action="/technology" method="POST" class="scan-form">
+
+            <input
+                type="text"
+                name="domain"
+                placeholder="Enter domain (example.com)"
+                required
+            >
+
+            <button type="submit">
+                Detect Technology
+            </button>
+
+        </form>
+
+        <p class="notice">
+            Only inspect domains you own or are authorized to assess.
+        </p>
+
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if result %}
+
+    <section class="content-card">
+
+        <p class="eyebrow">DETECTION RESULT</p>
+
+        <h2>{{ result.domain }}</h2>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>HTTP Status</p>
+                <h2>{{ result.status_code }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Detected Technologies</p>
+                <h2>{{ result.technologies|length }}</h2>
+            </div>
+
+        </div>
+
+        <h3>Connection Information</h3>
+
+        <div class="ssl-details">
+
+            <div class="ssl-detail-row">
+                <span>Final URL</span>
+                <strong>{{ result.final_url }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Web Server</span>
+                <strong>{{ result.server }}</strong>
+            </div>
+
+            <div class="ssl-detail-row">
+                <span>Powered By</span>
+                <strong>{{ result.powered_by }}</strong>
+            </div>
+
+        </div>
+
+        <h3>Detected Technologies</h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>TECHNOLOGY</th>
+                        <th>CATEGORY</th>
+                        <th>EVIDENCE</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for tech in result.technologies %}
+                    <tr>
+                        <td>{{ tech.name }}</td>
+                        <td>
+                            <span class="record-type">
+                                {{ tech.category }}
+                            </span>
+                        </td>
+                        <td>{{ tech.evidence }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="3">
+                            No technology indicators detected.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <h3 style="margin-top:30px;">
+            Security Headers
+        </h3>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>HEADER</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for name, present in result.security_headers.items() %}
+                    <tr>
+                        <td>{{ name }}</td>
+                        <td>
+                            {% if present %}
+                                <span class="ssl-valid">Present</span>
+                            {% else %}
+                                <span class="record-type">Not detected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
